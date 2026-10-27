@@ -300,7 +300,8 @@ def selection(height=36):
     for name, (x, w) in {"w": (0, cap), "c": (cap, full_w - 2 * cap), "e": (full_w - cap, cap)}.items():
         run("magick", full, "-crop", f"{w}x{height}+{x}+0", "+repage",
             # GRUB only decodes 8-bit RGB(A); stop ImageMagick picking a palette.
-            "PNG32:" + os.path.join(THEME, f"select_{name}.png"))
+            # -strip drops the timestamp chunks so rebuilds are byte-identical.
+            "-strip", "PNG32:" + os.path.join(THEME, f"select_{name}.png"))
     os.remove(full)
 
 
@@ -312,7 +313,8 @@ def nine_slice(prefix, body_fn, r, edge=4):
             "w": (0, r, r, edge), "c": (r, r, edge, edge), "e": (r + edge, r, r, edge),
             "sw": (0, r + edge, r, r), "s": (r, r + edge, edge, r), "se": (r + edge, r + edge, r, r)}
     for name, (x, y, w, h) in cuts.items():
-        run("magick", full, "-crop", f"{w}x{h}+{x}+{y}", "+repage", "PNG32:" + os.path.join(THEME, f"{prefix}{name}.png"))
+        run("magick", full, "-crop", f"{w}x{h}+{x}+{y}", "+repage", "-strip",
+            "PNG32:" + os.path.join(THEME, f"{prefix}{name}.png"))
     os.remove(full)
 
 
