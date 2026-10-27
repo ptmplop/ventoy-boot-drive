@@ -1,0 +1,12 @@
+# Build output and caches (Ventoy download, QEMU test disk, screenshots)
+/build/
+/.cache/
+
+# Never commit disk images: ISOs live on the drive, not in the repo
+*.iso
+*.img
+*.part
+*.zip
+
+.DS_Store
+._*

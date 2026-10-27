@@ -1,0 +1,297 @@
+{
+  "ventoy": {
+    "version": "1.1.18",
+    "sha256": "d86ff9de63d94c8b8f1f6b14d23c55af4b88e8207bf2893890892a6a97b1ad54"
+  },
+  "folders": [
+    {
+      "path": "/Diagnostics",
+      "name": "Diagnostics",
+      "tip": "Hardware tests: memory (RAM) stress testing",
+      "colour": "#f59e0b",
+      "glyph": "pulse"
+    },
+    {
+      "path": "/Disk",
+      "name": "Disk Tools",
+      "tip": "Partitioning, imaging / cloning, and certified disk wiping",
+      "colour": "#8b5cf6",
+      "glyph": "disk"
+    },
+    {
+      "path": "/Linux",
+      "name": "Linux",
+      "tip": "Linux installers and live systems",
+      "colour": "#64748b",
+      "glyph": "term"
+    },
+    {
+      "path": "/Linux/AlmaLinux",
+      "name": "AlmaLinux",
+      "tip": "RHEL-compatible; the cPanel server platform",
+      "colour": "#1d74d4",
+      "glyph": "folder"
+    },
+    {
+      "path": "/Linux/Alpine",
+      "name": "Alpine Linux",
+      "tip": "Tiny, fast-booting live system with networking tools",
+      "colour": "#0e6d99",
+      "glyph": "folder"
+    },
+    {
+      "path": "/Linux/Debian",
+      "name": "Debian",
+      "tip": "Debian GNU/Linux installers",
+      "colour": "#c3073f",
+      "glyph": "folder"
+    },
+    {
+      "path": "/Linux/Ubuntu",
+      "name": "Ubuntu",
+      "tip": "Ubuntu LTS desktop (live + install) and server installers",
+      "colour": "#e95420",
+      "glyph": "folder"
+    },
+    {
+      "path": "/Network",
+      "name": "Network Boot",
+      "tip": "Boot installers and tools over the network",
+      "colour": "#0ea5e9",
+      "glyph": "globe"
+    },
+    {
+      "path": "/Proxmox",
+      "name": "Proxmox",
+      "tip": "Proxmox VE and Proxmox Backup Server installers",
+      "colour": "#e57000",
+      "glyph": "stack"
+    },
+    {
+      "path": "/Rescue",
+      "name": "Rescue",
+      "tip": "Repair and recover systems that will not boot",
+      "colour": "#ef4444",
+      "glyph": "cross"
+    },
+    {
+      "path": "/Windows",
+      "name": "Windows",
+      "tip": "Windows installers",
+      "colour": "#0078d4",
+      "glyph": "win"
+    },
+    {
+      "path": "/pfSense",
+      "name": "pfSense",
+      "tip": "Netgate pfSense firewall installer",
+      "colour": "#3166c4",
+      "glyph": "shield"
+    }
+  ],
+  "isos": [
+    {
+      "path": "/Diagnostics/memtest86plus-9.00-x86_64.iso",
+      "name": "Memtest86+ 9.00",
+      "tip": "Memory tester: let it complete at least one full pass; any error means bad RAM",
+      "icon": "memtest",
+      "badge": "RAM",
+      "colour": "#f59e0b",
+      "url": "https://memtest.org/download/v9.00/mt86plus_9.00_x86_64.iso.zip",
+      "sha256": "55d378c0d7d2e1a99edb6a1ff4bd5c78c179801b1f7cfe5893786c397bc19702",
+      "unzip": true
+    },
+    {
+      "path": "/Disk/clonezilla-live-3.3.3-37-amd64.iso",
+      "name": "Clonezilla Live 3.3.3-37",
+      "tip": "Disk / partition imaging and cloning to local disk, SSH, SMB or NFS",
+      "icon": "clonezilla",
+      "badge": "CZ",
+      "colour": "#8b5cf6",
+      "url": "https://downloads.sourceforge.net/project/clonezilla/clonezilla_live_stable/3.3.3-37/clonezilla-live-3.3.3-37-amd64.iso",
+      "sha256": "3079458d926a37d3533e5d5caeb61b6e49c2dc69e2c97e0332ef37986bb3414f"
+    },
+    {
+      "path": "/Disk/gparted-live-1.8.1-6-amd64.iso",
+      "name": "GParted Live 1.8.1-6",
+      "tip": "Graphical partition editor: resize, move, copy, check and rescue partitions",
+      "icon": "gparted",
+      "badge": "GP",
+      "colour": "#7c3aed",
+      "url": "https://downloads.sourceforge.net/project/gparted/gparted-live-stable/1.8.1-6/gparted-live-1.8.1-6-amd64.iso",
+      "sha256": "d789c38779f0d6f7026c12f44c2c52a04f66e28a1aea7d51f3045ad1bbf28411"
+    },
+    {
+      "path": "/Disk/shredos-2025.11_32_x86-64_v0.43.1_20261010.iso",
+      "name": "ShredOS 0.43.1  ·  nwipe",
+      "tip": "DESTRUCTIVE: boots straight into nwipe to securely erase whole disks",
+      "icon": "shredos",
+      "badge": "SH",
+      "colour": "#e11d48",
+      "url": "https://github.com/PartialVolume/shredos.x86_64/releases/download/v2025.11_32_x86-64_0.43.1/shredos-2025.11_32_x86-64_v0.43.1_20261010.iso",
+      "sha256": "d0ffb8d7b346289db93094dbf1d2a64692b7f7cb179cc1ca76b74fdffbac1414"
+    },
+    {
+      "path": "/Network/netboot.xyz.iso",
+      "name": "netboot.xyz 3.0.3",
+      "tip": "iPXE menu that network-boots dozens of installers and tools (needs DHCP + internet)",
+      "icon": "netboot",
+      "badge": "PXE",
+      "colour": "#0ea5e9",
+      "url": "https://github.com/netbootxyz/netboot.xyz/releases/download/3.0.3/netboot.xyz.iso",
+      "sha256": "2206b05c1c7a8ec7a7a4356dd5f811e19c8081d7d5e2bc856f1f3f4059c5fed1"
+    },
+    {
+      "path": "/Proxmox/proxmox-ve_9.2-1.iso",
+      "name": "Proxmox VE 9.2",
+      "tip": "Proxmox Virtual Environment installer (Debian 13 based)",
+      "icon": "pve",
+      "badge": "PVE",
+      "colour": "#e57000",
+      "url": "https://enterprise.proxmox.com/iso/proxmox-ve_9.2-1.iso",
+      "sha256": "4e88fe416df9b527624a175f24c9aa07c714d3332afb1ee3dbf3879573ef2c6c"
+    },
+    {
+      "path": "/Proxmox/proxmox-backup-server_4.2-1.iso",
+      "name": "Proxmox Backup Server 4.2",
+      "tip": "Proxmox Backup Server installer",
+      "icon": "pbs",
+      "badge": "PBS",
+      "colour": "#c2410c",
+      "url": "https://enterprise.proxmox.com/iso/proxmox-backup-server_4.2-1.iso",
+      "sha256": "2fb299deac3929253712c9c3dfc9237edbe70af83c8848467616b771a1d5453e"
+    },
+    {
+      "path": "/Rescue/systemrescue-13.02-amd64.iso",
+      "name": "SystemRescue 13.02",
+      "tip": "GParted, TestDisk, PhotoRec, ddrescue, chroot tools; type startx for a desktop",
+      "icon": "sysrescue",
+      "badge": "SR",
+      "colour": "#ef4444",
+      "url": "https://fastly-cdn.system-rescue.org/releases/13.02/systemrescue-13.02-amd64.iso",
+      "sha256": "ad4d670b72859d887c7960142a9a9d36a3e50446694a035e254442f65d6e7572"
+    },
+    {
+      "path": "/Rescue/HBCD_PE_x64.iso",
+      "name": "Hiren's BootCD PE",
+      "tip": "Windows PE rescue desktop: password reset, malware removal, data recovery",
+      "icon": "hirens",
+      "badge": "PE",
+      "colour": "#dc2626",
+      "url": "https://www.hirensbootcd.org/files/HBCD_PE_x64.iso",
+      "sha256": "8c4c670c9c84d6c4b5a9c32e0aa5a55d8c23de851d259207d54679ea774c2498"
+    },
+    {
+      "path": "/Rescue/supergrub2-classic-2.06s4-multiarch-CD.iso",
+      "name": "Super Grub2 Disk 2.06s4",
+      "tip": "Finds and boots installed operating systems whose bootloader is broken",
+      "icon": "supergrub",
+      "badge": "G2",
+      "colour": "#b91c1c",
+      "url": "https://downloads.sourceforge.net/project/supergrub2/2.06s4/super_grub2_disk_2.06s4/supergrub2-classic-2.06s4-multiarch-CD.iso",
+      "sha256": "d26ee9cda990051fbe4c2b367659df5156a130a7ada29f0b4fb0e65928d8ebab"
+    },
+    {
+      "path": "/Windows/SW_DVD9_Win_Srv_STD_CORE_2025_24H2.18_64Bit_English_DC_STD_MLF_X24-28677.iso",
+      "name": "Windows Server 2025  ·  Standard / Datacenter",
+      "tip": "Volume-licensing media, 24H2; Standard and Datacenter editions",
+      "icon": "windows",
+      "badge": "WIN",
+      "colour": "#0078d4",
+      "url": null,
+      "sha256": null,
+      "source": "Volume-licensing ISO from the Microsoft 365 admin center"
+    },
+    {
+      "path": "/pfSense/netgate-installer-v1.1.1-RELEASE-amd64.iso",
+      "name": "Netgate Installer 1.1.1  ·  pfSense",
+      "tip": "Online installer for pfSense CE / Plus; needs internet access during install",
+      "icon": "pfsense",
+      "badge": "pf",
+      "colour": "#3166c4",
+      "url": null,
+      "sha256": null,
+      "source": "Netgate installer, downloaded from the Netgate store (account required)"
+    },
+    {
+      "path": "/Linux/AlmaLinux/AlmaLinux-10.2-x86_64-minimal.iso",
+      "name": "AlmaLinux 10.2  minimal",
+      "tip": "Minimal offline installer",
+      "icon": "alma",
+      "badge": "AL",
+      "colour": "#1d74d4",
+      "url": "https://repo.almalinux.org/almalinux/10/isos/x86_64/AlmaLinux-10.2-x86_64-minimal.iso",
+      "sha256": "1b532f534231da0d1cd0ccae622bea6cd588d8a0d7b259f1f131501a6eed41a4"
+    },
+    {
+      "path": "/Linux/AlmaLinux/AlmaLinux-9.8-x86_64-minimal.iso",
+      "name": "AlmaLinux 9.8  minimal",
+      "tip": "Minimal offline installer; supported by cPanel",
+      "icon": "alma",
+      "badge": "AL",
+      "colour": "#1d74d4",
+      "url": "https://repo.almalinux.org/almalinux/9/isos/x86_64/AlmaLinux-9.8-x86_64-minimal.iso",
+      "sha256": "7762a4b45a66235726db145a573658964bf77bf7b9bc1c018afe86a4cf37cc2e"
+    },
+    {
+      "path": "/Linux/Alpine/alpine-extended-3.24.3-x86_64.iso",
+      "name": "Alpine Linux 3.24.3  extended",
+      "tip": "Log in as root (no password); run setup-alpine to install",
+      "icon": "alpine",
+      "badge": "AP",
+      "colour": "#0e6d99",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/x86_64/alpine-extended-3.24.3-x86_64.iso",
+      "sha256": "ab824af8871695afaea53f6c956764037c91e9a17cebfa6691dafbdaedf7a3ab"
+    },
+    {
+      "path": "/Linux/Debian/debian-13.7.0-amd64-netinst.iso",
+      "name": "Debian 13.7  trixie  netinst",
+      "tip": "Network installer: base system from the ISO, everything else downloaded",
+      "icon": "debian",
+      "badge": "DB",
+      "colour": "#c3073f",
+      "url": "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13.7.0-amd64-netinst.iso",
+      "sha256": "a7ef94ac2fb9a7fec454552abd629b7cc9d5155c886165a45649f5ce6167e355"
+    },
+    {
+      "path": "/Linux/Ubuntu/ubuntu-26.04.1-desktop-amd64.iso",
+      "name": "Ubuntu 26.04.1 LTS  Desktop",
+      "tip": "Try Ubuntu live without installing, or install it",
+      "icon": "ubuntu",
+      "badge": "UB",
+      "colour": "#e95420",
+      "url": "https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-desktop-amd64.iso",
+      "sha256": "601e30fbf5d97759367c632e2c33630665039b7e2158fd068403da3ccf1bda1f"
+    },
+    {
+      "path": "/Linux/Ubuntu/ubuntu-26.04.1-live-server-amd64.iso",
+      "name": "Ubuntu 26.04.1 LTS  Server",
+      "tip": "Subiquity server installer",
+      "icon": "ubuntu",
+      "badge": "UB",
+      "colour": "#e95420",
+      "url": "https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-live-server-amd64.iso",
+      "sha256": "cc8a95cde20f6ced61a322420de00f10cc3c90ced545daa46cb9c1a117f1d927"
+    },
+    {
+      "path": "/Linux/Ubuntu/ubuntu-24.04.5.1-desktop-amd64.iso",
+      "name": "Ubuntu 24.04.5 LTS  Desktop",
+      "tip": "Try Ubuntu live without installing, or install it",
+      "icon": "ubuntu",
+      "badge": "UB",
+      "colour": "#e95420",
+      "url": "https://releases.ubuntu.com/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
+      "sha256": "4da4a0c9035da8e68a59a838674f403f0a54472c78a83b4fb7f78d03588f85a7"
+    },
+    {
+      "path": "/Linux/Ubuntu/ubuntu-24.04.5-live-server-amd64.iso",
+      "name": "Ubuntu 24.04.5 LTS  Server",
+      "tip": "Subiquity server installer",
+      "icon": "ubuntu",
+      "badge": "UB",
+      "colour": "#e95420",
+      "url": "https://releases.ubuntu.com/24.04/ubuntu-24.04.5-live-server-amd64.iso",
+      "sha256": "97f3d7ffb032c3eb3b23d2c8be9cc76e60c2c1f2c0146ba5ba9fe01cafae0fd8"
+    }
+  ]
+}
