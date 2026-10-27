@@ -472,6 +472,15 @@ menu-tip-color: "{MUTED}"
 """
 
 
+def check_text():
+    # The Inter PF2 fonts draw ( and ) as { and }, in menu names and tips alike.
+    for e in FOLDERS + IMAGES:
+        for field in ("name", "tip"):
+            if "(" in e[field] or ")" in e[field]:
+                sys.exit(f"catalog.json: {e['path']} {field} contains a parenthesis, "
+                         f"which the boot menu font draws as a brace; use ' · ' instead")
+
+
 def ventoy_json(fonts):
     tdir = "/ventoy/" + THEME_REL
     cfg = {
@@ -509,6 +518,7 @@ def ventoy_json(fonts):
 
 
 def main():
+    check_text()
     shutil.rmtree(os.path.join(ROOT, "build"), ignore_errors=True)
     os.makedirs(THEME)
     os.makedirs(WORK)

@@ -33,14 +33,21 @@ esac
 # A real Ventoy drive also mounts as "Ventoy"; never write to that one.
 [ "$mp" != /Volumes/Ventoy ] || { echo "refusing: $mp may be a real drive" >&2; exit 1; }
 
+# Start the stub tree from scratch so entries dropped from the catalog disappear.
+find "$mp" -mindepth 1 -maxdepth 1 ! -name '.*' -exec rm -rf {} +
 if [ ! -f stub.iso ]; then
     mkdir -p stubsrc && echo stub > stubsrc/readme.txt
     hdiutil makehybrid -quiet -iso -joliet -o stub.iso stubsrc
 fi
-/usr/bin/python3 -I -c 'import json,sys; [print(i["path"]) for i in json.load(open(sys.argv[1]))["isos"]]' \
+/usr/bin/python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); [print(i["path"]) for i in c["isos"] + c.get("extras", [])]' \
     "$ROOT/catalog.json" | while read -r iso; do
     mkdir -p "$mp$(dirname "$iso")"
     [ -f "$mp$iso" ] || cp -X stub.iso "$mp$iso"
+done
+# Extras sit in folders Ventoy must skip, exactly as fetch-isos.py leaves them.
+/usr/bin/python3 -I -c 'import json,sys; [print(e["path"].split("/")[1]) for e in json.load(open(sys.argv[1])).get("extras", [])]' \
+    "$ROOT/catalog.json" | sort -u | while read -r top; do
+    touch "$mp/$top/.ventoyignore"
 done
 rm -rf "${mp:?}/ventoy"
 cp -RX "$ROOT/build/ventoy" "$mp/ventoy"
@@ -65,7 +72,8 @@ keys() { for k in "$@"; do mon "sendkey $k"; delay 0.35; done; }
 # -daemonize chdirs QEMU to /, so screendump needs an absolute path.
 shot() { delay "${2:-1.5}"; mon "screendump $P/shot-$1.png -f png"; }
 
-# Root folders sort as: Diagnostics, Disk, Linux, Network, pfSense, Proxmox, Rescue, Windows.
+# Root folders sort as: Diagnostics, Disk, Linux, Network, pfSense, Proxmox, Rescue, Windows;
+# /Linux as: .., AlmaLinux, Alpine, Debian, Slackware, Ubuntu.
 delay 14
 shot 1-root 0
 keys down ret
@@ -76,7 +84,7 @@ keys esc
 delay 2
 keys home down down ret
 delay 2
-keys down down down down ret
+keys down down down down down ret
 shot 3-ubuntu 2
 keys esc
 delay 2

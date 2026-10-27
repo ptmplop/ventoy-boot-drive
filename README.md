@@ -13,6 +13,7 @@ onto the drive.
 
 ## What's on the drive
 
+<!-- isos:start -->
 | Folder | Menu entry | What it is for | Source |
 |---|---|---|---|
 | `/Diagnostics` | Memtest86+ 9.00 | Memory tester: let it complete at least one full pass; any error means bad RAM | download, SHA-256 verified |
@@ -21,24 +22,40 @@ onto the drive.
 | `/Disk` | ShredOS 0.43.1 · nwipe | DESTRUCTIVE: boots straight into nwipe to securely erase whole disks | download, SHA-256 verified |
 | `/Linux/AlmaLinux` | AlmaLinux 10.2 minimal | Minimal offline installer | download, SHA-256 verified |
 | `/Linux/AlmaLinux` | AlmaLinux 9.8 minimal | Minimal offline installer; supported by cPanel | download, SHA-256 verified |
-| `/Linux/Alpine` | Alpine Linux 3.24.3 extended | Log in as root (no password); run setup-alpine to install | download, SHA-256 verified |
+| `/Linux/Alpine` | Alpine Linux 3.24.3 extended | Log in as root with no password; run setup-alpine to install | download, SHA-256 verified |
 | `/Linux/Debian` | Debian 13.7 trixie netinst | Network installer: base system from the ISO, everything else downloaded | download, SHA-256 verified |
+| `/Linux/Slackware` | Slackware 15.0 · 64-bit DVD | Full installer: log in as root, run fdisk/cfdisk, then setup | download, SHA-256 verified |
 | `/Linux/Ubuntu` | Ubuntu 24.04.5 LTS Server | Subiquity server installer | download, SHA-256 verified |
-| `/Linux/Ubuntu` | Ubuntu 24.04.5 LTS Desktop | Try Ubuntu live without installing, or install it | download, SHA-256 verified |
 | `/Linux/Ubuntu` | Ubuntu 26.04.1 LTS Desktop | Try Ubuntu live without installing, or install it | download, SHA-256 verified |
 | `/Linux/Ubuntu` | Ubuntu 26.04.1 LTS Server | Subiquity server installer | download, SHA-256 verified |
-| `/Network` | netboot.xyz 3.0.3 | iPXE menu that network-boots dozens of installers and tools (needs DHCP + internet) | download, SHA-256 verified |
-| `/pfSense` | Netgate Installer 1.1.1 · pfSense | Online installer for pfSense CE / Plus; needs internet access during install | manual |
+| `/Network` | netboot.xyz 3.0.3 | iPXE menu that network-boots dozens of installers and tools; needs DHCP + internet | download, SHA-256 verified |
+| `/pfSense` | Netgate Installer 1.2 · pfSense | Online installer for pfSense CE / Plus; needs internet access during install | manual, SHA-256 recorded |
 | `/Proxmox` | Proxmox Backup Server 4.2 | Proxmox Backup Server installer | download, SHA-256 verified |
-| `/Proxmox` | Proxmox VE 9.2 | Proxmox Virtual Environment installer (Debian 13 based) | download, SHA-256 verified |
+| `/Proxmox` | Proxmox VE 9.2 | Proxmox Virtual Environment installer, based on Debian 13 | download, SHA-256 verified |
 | `/Rescue` | Hiren's BootCD PE | Windows PE rescue desktop: password reset, malware removal, data recovery | download, SHA-256 verified |
 | `/Rescue` | Super Grub2 Disk 2.06s4 | Finds and boots installed operating systems whose bootloader is broken | download, SHA-256 verified |
 | `/Rescue` | SystemRescue 13.02 | GParted, TestDisk, PhotoRec, ddrescue, chroot tools; type startx for a desktop | download, SHA-256 verified |
-| `/Windows` | Windows Server 2025 · Standard / Datacenter | Volume-licensing media, 24H2; Standard and Datacenter editions | manual |
+| `/Windows` | Windows Server 2025 · Standard / Datacenter | Volume-licensing media, 24H2; Standard and Datacenter editions | manual, SHA-256 recorded |
+| `/Windows` | Windows 11 23H2 · English x64 | Ventoy skips the TPM / Secure Boot / CPU / RAM checks; unplug network for a local account | manual, SHA-256 recorded |
+<!-- isos:end -->
 
-The two **manual** entries are licensed media with no public download: Windows
-Server comes from the Microsoft 365 admin center (volume licensing), and the
-Netgate installer from the Netgate store. Copy them to the paths above by hand.
+The **manual** entries have no stable public download:
+
+- **Windows Server** comes from the Microsoft 365 admin center (volume licensing).
+- **Windows 11** comes from Microsoft's download page, whose ISO links expire after 24 hours.
+- **The Netgate installer** comes from the Netgate store. It ships as `.iso.gz`; decompress it (`gzip -dc`) onto the drive.
+
+Copy them to the paths above by hand. The catalog records the SHA-256 of each
+copy on the drive, so `fetch-isos.py --verify` still checks them.
+
+### Drivers (not in the boot menu)
+
+`/Drivers` holds the **virtio-win 0.1.271** driver disc, for Windows guests on
+KVM/Proxmox. It sits there as an ISO, ready to attach to a VM as a second CD. An
+extracted copy sits next to it in `/Drivers/virtio-win-0.1.271/`: in Windows Setup
+choose *Load driver* and browse there (`viostor` or `vioscsi` for disks, `NetKVM`
+for networking). The folder contains a `.ventoyignore` file, so Ventoy never lists
+the driver disc as a boot entry.
 
 ## Requirements
 
@@ -90,6 +107,14 @@ it), is checked against the SHA-256 in `catalog.json`, and is renamed only once 
 matches. A file with its final name has always been verified. Memtest86+ ships as
 a zip; the zip is verified, then the ISO is extracted from it.
 
+Because every file is checked against the catalog's SHA-256, it doesn't matter
+which mirror serves it. If an official server is slow from where you are, fetch
+the same path from a nearby mirror into the `.part` file (curl `-C -` resumes;
+parallel `-r` byte ranges across mirrors help when each connection is capped),
+then re-run `fetch-isos.py --verify`. From Thailand, `mirror.kku.ac.th` and
+`mirror1.ku.ac.th` (Ubuntu) and `mirror.freedif.org` in Singapore (Ubuntu,
+Slackware) were 5 to 70 times faster than the defaults.
+
 ### 3. Build and deploy the boot menu
 
 ```bash
@@ -129,17 +154,24 @@ Edit `catalog.json`; it is the only place an ISO is described. One entry:
 | Field | Meaning |
 |---|---|
 | `path` | Where the file lives on the drive. The menu name, tip and icon match on this exact path, so change it when the version in the filename changes. |
-| `name` | Menu entry text. Avoid `(` `)` (they render as braces); use ` · `. |
-| `tip` | One line shown at the bottom of the panel. Keep it under about 85 characters. |
+| `name` | Menu entry text. No parentheses: the menu font draws `(` `)` as `{` `}`, so the build rejects them. Use ` · ` instead. |
+| `tip` | One line shown at the bottom of the panel, under about 85 characters. Same rule: no parentheses. |
 | `icon`, `badge`, `colour` | Icon class, its 1–3 letter label and tile colour. Entries can share an icon. |
-| `url`, `sha256` | Download source and its published SHA-256. Use `null` for both, plus a `source` note, for manual media. |
+| `url`, `sha256` | Download source and SHA-256. Prefer the publisher's own SHA-256. If they only publish MD5 or a GPG signature, check that, then record the SHA-256 of the verified file. For manual media, set `url` to `null`, add a `source` note, and record the SHA-256 of your copy. |
 | `unzip` | `true` when `url` is a zip that contains the ISO. |
 
 Folders (`folders` in the catalog) have a name, tip, colour and one of the built-in
 glyphs: `pulse`, `disk`, `term`, `globe`, `stack`, `cross`, `win`, `shield`,
 `folder`.
 
-Then run `fetch-isos.py`, `theme/build.sh` and `deploy.sh`.
+Files that should be on the drive but not in the boot menu, such as driver discs,
+go in `extras`. They take `path`, `description`, `url`, `sha256` and an optional
+`extract_to` folder. `fetch-isos.py` downloads and verifies them like ISOs,
+unpacks them if asked, and drops a `.ventoyignore` into their top-level folder so
+Ventoy skips it.
+
+Then run `scripts/update-readme.py` (regenerates the table above from the catalog),
+`fetch-isos.py`, `theme/build.sh` and `deploy.sh`.
 
 ## The theme
 
@@ -180,17 +212,20 @@ All found on Ventoy 1.1.18 by booting the theme in QEMU:
   PF2 header).
 - **`grub-mkfont` names every Inter weight "Inter Regular N"**, so each weight gets
   its own family name (`-n "Inter SemiBold"`).
+- **Inter's PF2 fonts draw `(` `)` as `{` `}`**, in menu names and tips alike.
+  `build.py` refuses catalog text containing parentheses.
 - **GRUB decodes only 8-bit RGB/RGBA PNGs.** ImageMagick saves small flat crops as
   palette PNGs unless told otherwise (`PNG32:`).
 
 ## Repo layout
 
 ```
-catalog.json                    every folder and ISO: menu text, icon, source, checksum
+catalog.json                    every folder, ISO and extra: menu text, icon, source, checksum
 scripts/get-ventoy.sh           fetch + verify the pinned Ventoy release into .cache/
 scripts/install-ventoy-macos.sh install Ventoy onto a whole disk from macOS (sudo)
-scripts/fetch-isos.py           download + verify the catalog's ISOs onto the drive
+scripts/fetch-isos.py           download + verify the catalog's ISOs and extras onto the drive
 scripts/deploy.sh               copy build/ventoy/ to the drive
+scripts/update-readme.py        regenerate the README's ISO table from the catalog
 theme/build.sh                  build the theme in the ventoy-theme-builder container
 theme/build.py                  theme artwork, fonts, theme.txt and ventoy.json
 theme/preview.sh                boot a test disk in QEMU and screenshot the menu
