@@ -52,19 +52,17 @@ the other two it records the SHA-256 of the copy on the drive. Either way
 
 ### Drivers (not in the boot menu)
 
-`/Drivers` holds the **virtio-win 0.1.302** driver disc, for Windows guests on
-KVM/Proxmox. It sits there as an ISO, ready to attach to a VM as a second CD. An
-extracted copy sits next to it in `/Drivers/virtio-win-0.1.302/`: in Windows Setup
-choose *Load driver* and browse there (`viostor` or `vioscsi` for disks, `NetKVM`
-for networking). The folder contains a `.ventoyignore` file, so Ventoy never lists
-the driver disc as a boot entry.
+`/Drivers` holds the **virtio-win** driver disc, for Windows guests on KVM/Proxmox.
+It sits there as an ISO, ready to attach to a VM as a second CD. An extracted copy
+sits next to it in a folder of the same name: in Windows Setup choose *Load driver*
+and browse there (`viostor` or `vioscsi` for disks, `NetKVM` for networking). The
+folder contains a `.ventoyignore` file, so Ventoy never lists the driver disc as a
+boot entry.
 
-The version follows the one the Proxmox wiki recommends
-([Windows VirtIO Drivers](https://pve.proxmox.com/wiki/Windows_VirtIO_Drivers);
-0.1.302 since 2026-12-02), not simply the newest. Its one known issue is in the
-QEMU guest agent: VSS snapshot lookups return a malformed result, which mainly
-affects third-party backup tools. The wiki's workaround is the guest agent from an
-older disc, such as 0.1.271.
+Its version is the one the Proxmox wiki recommends
+([Windows VirtIO Drivers](https://pve.proxmox.com/wiki/Windows_VirtIO_Drivers)),
+not simply the newest; `catalog.json` and the release notes say which, and the wiki
+lists each version's known issues.
 
 ## Requirements
 
