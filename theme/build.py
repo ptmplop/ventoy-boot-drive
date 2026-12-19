@@ -105,7 +105,19 @@ def build_fonts():
     i = blob.index(b"Unknown Regular 14\0")
     blob[i:i + 18] = b"Unknown Regular 16"
     open(out, "wb").write(blob)
+    font_licences()
     return names
+
+
+def font_licences():
+    # The PF2 files are converted fonts, so wherever the build output goes (the
+    # drive, a release zip) their licences go with it, as Debian ships them.
+    d = os.path.join(THEME, "licences")
+    os.makedirs(d, exist_ok=True)
+    for src, name in (("/usr/share/doc/fonts-inter/copyright", "Inter.txt"),
+                      ("/usr/share/doc/fonts-jetbrains-mono/copyright", "JetBrainsMono.txt"),
+                      ("/usr/share/common-licenses/Apache-2.0", "Apache-2.0.txt")):
+        shutil.copyfile(src, os.path.join(d, name))
 
 
 # --- logo -----------------------------------------------------------------------
@@ -498,7 +510,8 @@ def ventoy_json(fonts):
             "ventoy_left": PCT(BRAND_X + 8, W),
             "ventoy_top": PCT(H - 40, H),
             "ventoy_color": DIM,
-            "fonts": [f"{tdir}/fonts/{n}" for n in sorted(os.listdir(os.path.join(THEME, "fonts")))],
+            "fonts": [f"{tdir}/fonts/{n}" for n in sorted(os.listdir(os.path.join(THEME, "fonts")))
+                      if n.endswith(".pf2")],
         },
         "menu_alias": [{"dir": e["path"], "alias": e["name"]} for e in FOLDERS]
                     + [{"image": e["path"], "alias": e["name"]} for e in IMAGES],

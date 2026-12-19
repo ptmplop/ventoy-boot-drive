@@ -16,14 +16,14 @@ onto the drive.
 <!-- isos:start -->
 | Folder | Menu entry | What it is for | Source |
 |---|---|---|---|
-| `/Diagnostics` | Memtest86+ 9.00 | Memory tester: let it complete at least one full pass; any error means bad RAM | download, SHA-256 verified |
-| `/Disk` | Clonezilla Live 3.3.3-37 | Disk / partition imaging and cloning to local disk, SSH, SMB or NFS | download, SHA-256 verified |
+| `/Diagnostics` | Memtest86+ 9.20 | Memory tester: let it complete at least one full pass; any error means bad RAM | download, SHA-256 verified |
+| `/Disk` | Clonezilla Live 3.3.5-11 | Disk / partition imaging and cloning to local disk, SSH, SMB or NFS | download, SHA-256 verified |
 | `/Disk` | GParted Live 1.8.1-6 | Graphical partition editor: resize, move, copy, check and rescue partitions | download, SHA-256 verified |
 | `/Disk` | ShredOS 0.43.1 · nwipe | DESTRUCTIVE: boots straight into nwipe to securely erase whole disks | download, SHA-256 verified |
-| `/Linux/AlmaLinux` | AlmaLinux 10.2 minimal | Minimal offline installer | download, SHA-256 verified |
-| `/Linux/AlmaLinux` | AlmaLinux 9.8 minimal | Minimal offline installer; supported by cPanel | download, SHA-256 verified |
-| `/Linux/Alpine` | Alpine Linux 3.24.3 extended | Log in as root with no password; run setup-alpine to install | download, SHA-256 verified |
-| `/Linux/Debian` | Debian 13.7 trixie netinst | Network installer: base system from the ISO, everything else downloaded | download, SHA-256 verified |
+| `/Linux/AlmaLinux` | AlmaLinux 10.3 minimal | Minimal offline installer | download, SHA-256 verified |
+| `/Linux/AlmaLinux` | AlmaLinux 9.9 minimal | Minimal offline installer; supported by cPanel | download, SHA-256 verified |
+| `/Linux/Alpine` | Alpine Linux 3.25.1 extended | Log in as root with no password; run setup-alpine to install | download, SHA-256 verified |
+| `/Linux/Debian` | Debian 13.8 trixie netinst | Network installer: base system from the ISO, everything else downloaded | download, SHA-256 verified |
 | `/Linux/Slackware` | Slackware 15.0 · 64-bit DVD | Full installer: log in as root, run fdisk/cfdisk, then setup | download, SHA-256 verified |
 | `/Linux/Ubuntu` | Ubuntu 24.04.5 LTS Server | Subiquity server installer | download, SHA-256 verified |
 | `/Linux/Ubuntu` | Ubuntu 26.04.1 LTS Desktop | Try Ubuntu live without installing, or install it | download, SHA-256 verified |
@@ -31,12 +31,12 @@ onto the drive.
 | `/Network` | netboot.xyz 3.0.3 | iPXE menu that network-boots dozens of installers and tools; needs DHCP + internet | download, SHA-256 verified |
 | `/pfSense` | Netgate Installer 1.2 · pfSense | Online installer for pfSense CE / Plus; needs internet access during install | manual, SHA-256 recorded |
 | `/Proxmox` | Proxmox Backup Server 4.2 | Proxmox Backup Server installer | download, SHA-256 verified |
-| `/Proxmox` | Proxmox VE 9.2 | Proxmox Virtual Environment installer, based on Debian 13 | download, SHA-256 verified |
-| `/Rescue` | Hiren's BootCD PE | Windows PE rescue desktop: password reset, malware removal, data recovery | download, SHA-256 verified |
+| `/Proxmox` | Proxmox VE 9.3 | Proxmox Virtual Environment installer, based on Debian 13 | download, SHA-256 verified |
+| `/Rescue` | Hiren's BootCD PE 2.0.2 | Windows PE rescue desktop: password reset, malware removal, data recovery | download, SHA-256 verified |
 | `/Rescue` | Super Grub2 Disk 2.06s4 | Finds and boots installed operating systems whose bootloader is broken | download, SHA-256 verified |
-| `/Rescue` | SystemRescue 13.02 | GParted, TestDisk, PhotoRec, ddrescue, chroot tools; type startx for a desktop | download, SHA-256 verified |
+| `/Rescue` | SystemRescue 13.04 | GParted, TestDisk, PhotoRec, ddrescue, chroot tools; type startx for a desktop | download, SHA-256 verified |
 | `/Windows` | Windows Server 2025 · Standard / Datacenter | Volume-licensing media, 24H2; Standard and Datacenter editions | manual, SHA-256 recorded |
-| `/Windows` | Windows 11 23H2 · English x64 | Ventoy skips the TPM / Secure Boot / CPU / RAM checks; unplug network for a local account | manual, SHA-256 recorded |
+| `/Windows` | Windows 11 26H2 · English x64 | Ventoy skips the TPM / Secure Boot / CPU / RAM checks; unplug network for a local account | manual, SHA-256 recorded |
 <!-- isos:end -->
 
 The **manual** entries have no stable public download:
@@ -45,17 +45,26 @@ The **manual** entries have no stable public download:
 - **Windows 11** comes from Microsoft's download page, whose ISO links expire after 24 hours.
 - **The Netgate installer** comes from the Netgate store. It ships as `.iso.gz`; decompress it (`gzip -dc`) onto the drive.
 
-Copy them to the paths above by hand. The catalog records the SHA-256 of each
-copy on the drive, so `fetch-isos.py --verify` still checks them.
+Copy them to the paths above by hand. For Windows 11 the catalog records
+Microsoft's own SHA-256 (from the table on the download page, English 64-bit); for
+the other two it records the SHA-256 of the copy on the drive. Either way
+`fetch-isos.py --verify` checks them.
 
 ### Drivers (not in the boot menu)
 
-`/Drivers` holds the **virtio-win 0.1.271** driver disc, for Windows guests on
+`/Drivers` holds the **virtio-win 0.1.302** driver disc, for Windows guests on
 KVM/Proxmox. It sits there as an ISO, ready to attach to a VM as a second CD. An
-extracted copy sits next to it in `/Drivers/virtio-win-0.1.271/`: in Windows Setup
+extracted copy sits next to it in `/Drivers/virtio-win-0.1.302/`: in Windows Setup
 choose *Load driver* and browse there (`viostor` or `vioscsi` for disks, `NetKVM`
 for networking). The folder contains a `.ventoyignore` file, so Ventoy never lists
 the driver disc as a boot entry.
+
+The version follows the one the Proxmox wiki recommends
+([Windows VirtIO Drivers](https://pve.proxmox.com/wiki/Windows_VirtIO_Drivers);
+0.1.302 since 2026-12-02), not simply the newest. Its one known issue is in the
+QEMU guest agent: VSS snapshot lookups return a malformed result, which mainly
+affects third-party backup tools. The wiki's workaround is the guest agent from an
+older disc, such as 0.1.271.
 
 ## Requirements
 
@@ -100,12 +109,24 @@ here yet.
 scripts/fetch-isos.py /Volumes/Ventoy            # download everything missing
 scripts/fetch-isos.py /Volumes/Ventoy --verify   # re-hash what's already there
 scripts/fetch-isos.py /Volumes/Ventoy --only ubuntu
+scripts/fetch-isos.py /Volumes/Ventoy --prune    # delete versions the catalog no longer lists
 ```
 
 Each ISO downloads to a `.part` file next to its final path (re-running resumes
 it), is checked against the SHA-256 in `catalog.json`, and is renamed only once it
 matches. A file with its final name has always been verified. Memtest86+ ships as
 a zip; the zip is verified, then the ISO is extracted from it.
+
+Downloading never deletes anything. When a catalog entry moves to a new version,
+its path changes and the old file stays on the drive, where Ventoy still lists it
+under its bare file name. Every run ends by listing such files as `not in catalog`
+(older versions, or anything else copied into the catalog's folders by hand), and
+`--prune` deletes exactly that list, with macOS's `._` twins and an old driver
+disc's unpacked folder. It keeps a listed file while any catalog entry in the same
+folder is still missing, such as a manual Windows download not made yet or a
+failed download, so the old version stays until its replacement is on the drive.
+Names are matched without regard to case, as exFAT does. Folders the catalog
+doesn't use are never touched.
 
 Because every file is checked against the catalog's SHA-256, it doesn't matter
 which mirror serves it. If an official server is slow from where you are, fetch
@@ -140,14 +161,14 @@ Edit `catalog.json`; it is the only place an ISO is described. One entry:
 
 ```json
 {
-  "path": "/Rescue/systemrescue-13.02-amd64.iso",
-  "name": "SystemRescue 13.02",
+  "path": "/Rescue/systemrescue-13.04-amd64.iso",
+  "name": "SystemRescue 13.04",
   "tip": "GParted, TestDisk, PhotoRec, ddrescue, chroot tools; type startx for a desktop",
   "icon": "sysrescue",
   "badge": "SR",
   "colour": "#ef4444",
-  "url": "https://fastly-cdn.system-rescue.org/releases/13.02/systemrescue-13.02-amd64.iso",
-  "sha256": "ad4d670b72859d887c7960142a9a9d36a3e50446694a035e254442f65d6e7572"
+  "url": "https://fastly-cdn.system-rescue.org/releases/13.04/systemrescue-13.04-amd64.iso",
+  "sha256": "0bceef177de6a39b7088a2625ab9100b953470d02948a03fe81f5ee9dba68938"
 }
 ```
 
@@ -157,7 +178,7 @@ Edit `catalog.json`; it is the only place an ISO is described. One entry:
 | `name` | Menu entry text. No parentheses: the menu font draws `(` `)` as `{` `}`, so the build rejects them. Use ` · ` instead. |
 | `tip` | One line shown at the bottom of the panel, under about 85 characters. Same rule: no parentheses. |
 | `icon`, `badge`, `colour` | Icon class, its 1–3 letter label and tile colour. Entries can share an icon. |
-| `url`, `sha256` | Download source and SHA-256. Prefer the publisher's own SHA-256. If they only publish MD5 or a GPG signature, check that, then record the SHA-256 of the verified file. For manual media, set `url` to `null`, add a `source` note, and record the SHA-256 of your copy. |
+| `url`, `sha256` | Download source and SHA-256. Prefer the publisher's own SHA-256. If they only publish MD5 or a GPG signature, check that, then record the SHA-256 of the verified file. For manual media, set `url` to `null`, add a `source` note, and record the publisher's SHA-256 if they publish one, otherwise that of your copy. |
 | `unzip` | `true` when `url` is a zip that contains the ISO. |
 
 Folders (`folders` in the catalog) have a name, tip, colour and one of the built-in
@@ -171,7 +192,8 @@ unpacks them if asked, and drops a `.ventoyignore` into their top-level folder s
 Ventoy skips it.
 
 Then run `scripts/update-readme.py` (regenerates the table above from the catalog),
-`fetch-isos.py`, `theme/build.sh` and `deploy.sh`.
+`fetch-isos.py`, `fetch-isos.py --prune` (deletes the version it replaced),
+`theme/build.sh` and `deploy.sh`.
 
 ## The theme
 
@@ -247,7 +269,13 @@ docs/screenshots/               menu screenshots from QEMU
 
 ## Licences
 
+The scripts and theme code are under the MIT License (see `LICENSE`). The logo,
+`theme/logo.png`, is not: it is © Paul, all rights reserved. Without it the build
+draws a placeholder, so a fork can drop it and add its own.
+
 Ventoy is GPLv3 and is downloaded at build time, not vendored. Inter and JetBrains
-Mono are under the SIL Open Font License; they are converted into PF2 files in the
-build output, which is not committed. The logo is © Paul, all rights reserved. Each
-ISO is under its own publisher's terms and none are redistributed here.
+Mono are under the SIL Open Font License (Debian's JetBrains Mono package still
+lists Apache 2.0). They are converted into PF2 files in the build output, which is
+not committed but does ship in the release zips, so the build copies their licence
+texts, as Debian packages them, into `theme/pauls/licences/` beside the fonts.
+Each ISO is under its own publisher's terms and none are redistributed here.

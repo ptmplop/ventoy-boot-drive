@@ -98,25 +98,26 @@
   ],
   "isos": [
     {
-      "path": "/Diagnostics/memtest86plus-9.00-x86_64.iso",
-      "name": "Memtest86+ 9.00",
+      "path": "/Diagnostics/memtest86plus-9.20-x86_64.iso",
+      "name": "Memtest86+ 9.20",
       "tip": "Memory tester: let it complete at least one full pass; any error means bad RAM",
       "icon": "memtest",
       "badge": "RAM",
       "colour": "#f59e0b",
-      "url": "https://memtest.org/download/v9.00/mt86plus_9.00_x86_64.iso.zip",
-      "sha256": "55d378c0d7d2e1a99edb6a1ff4bd5c78c179801b1f7cfe5893786c397bc19702",
+      "url": "https://memtest.org/download/v9.20/mt86plus_9.20_x86_64.iso.zip",
+      "sha256": "a2565c81c1303fe46d30558ee406c45cf921f92a127cca3ed1ea54d2da89bfeb",
       "unzip": true
     },
     {
-      "path": "/Disk/clonezilla-live-3.3.3-37-amd64.iso",
-      "name": "Clonezilla Live 3.3.3-37",
+      "path": "/Disk/clonezilla-live-3.3.5-11-amd64.iso",
+      "name": "Clonezilla Live 3.3.5-11",
       "tip": "Disk / partition imaging and cloning to local disk, SSH, SMB or NFS",
       "icon": "clonezilla",
       "badge": "CZ",
       "colour": "#8b5cf6",
-      "url": "https://downloads.sourceforge.net/project/clonezilla/clonezilla_live_stable/3.3.3-37/clonezilla-live-3.3.3-37-amd64.iso",
-      "sha256": "3079458d926a37d3533e5d5caeb61b6e49c2dc69e2c97e0332ef37986bb3414f"
+      "url": "https://free.nchc.org.tw/clonezilla-live/stable/clonezilla-live-3.3.5-11-amd64.iso",
+      "sha256": "e6bea9a55c487f5990ebb6dded36e1275639430557f462136e9ea8f1b4d7deea",
+      "note": "SourceForge does not carry 3.3.5-11 yet, so this comes from NCHC, the Clonezilla project's own server. Its stable folder holds only the current release; older ones move to old/"
     },
     {
       "path": "/Disk/gparted-live-1.8.1-6-amd64.iso",
@@ -149,14 +150,14 @@
       "sha256": "2206b05c1c7a8ec7a7a4356dd5f811e19c8081d7d5e2bc856f1f3f4059c5fed1"
     },
     {
-      "path": "/Proxmox/proxmox-ve_9.2-1.iso",
-      "name": "Proxmox VE 9.2",
+      "path": "/Proxmox/proxmox-ve_9.3-1.iso",
+      "name": "Proxmox VE 9.3",
       "tip": "Proxmox Virtual Environment installer, based on Debian 13",
       "icon": "pve",
       "badge": "PVE",
       "colour": "#e57000",
-      "url": "https://enterprise.proxmox.com/iso/proxmox-ve_9.2-1.iso",
-      "sha256": "4e88fe416df9b527624a175f24c9aa07c714d3332afb1ee3dbf3879573ef2c6c"
+      "url": "https://enterprise.proxmox.com/iso/proxmox-ve_9.3-1.iso",
+      "sha256": "cc4fc97b9ac3a5712ad5b665195753571923a18e11f5c2ebb113fdc29a50bd36"
     },
     {
       "path": "/Proxmox/proxmox-backup-server_4.2-1.iso",
@@ -169,24 +170,25 @@
       "sha256": "2fb299deac3929253712c9c3dfc9237edbe70af83c8848467616b771a1d5453e"
     },
     {
-      "path": "/Rescue/systemrescue-13.02-amd64.iso",
-      "name": "SystemRescue 13.02",
+      "path": "/Rescue/systemrescue-13.04-amd64.iso",
+      "name": "SystemRescue 13.04",
       "tip": "GParted, TestDisk, PhotoRec, ddrescue, chroot tools; type startx for a desktop",
       "icon": "sysrescue",
       "badge": "SR",
       "colour": "#ef4444",
-      "url": "https://fastly-cdn.system-rescue.org/releases/13.02/systemrescue-13.02-amd64.iso",
-      "sha256": "ad4d670b72859d887c7960142a9a9d36a3e50446694a035e254442f65d6e7572"
+      "url": "https://fastly-cdn.system-rescue.org/releases/13.04/systemrescue-13.04-amd64.iso",
+      "sha256": "0bceef177de6a39b7088a2625ab9100b953470d02948a03fe81f5ee9dba68938"
     },
     {
-      "path": "/Rescue/HBCD_PE_x64.iso",
-      "name": "Hiren's BootCD PE",
+      "path": "/Rescue/HBCD_PE_x64_v2.0.2.iso",
+      "name": "Hiren's BootCD PE 2.0.2",
       "tip": "Windows PE rescue desktop: password reset, malware removal, data recovery",
       "icon": "hirens",
       "badge": "PE",
       "colour": "#dc2626",
       "url": "https://www.hirensbootcd.org/files/HBCD_PE_x64.iso",
-      "sha256": "8c4c670c9c84d6c4b5a9c32e0aa5a55d8c23de851d259207d54679ea774c2498"
+      "sha256": "8a0544f36b834247ebdae2713ee002381cb37ab3c4892b4e3b9c09206e04a337",
+      "note": "The download URL has no version in it and always serves the newest release, so a new Hiren's release fails the SHA-256 check until this entry is updated"
     },
     {
       "path": "/Rescue/supergrub2-classic-2.06s4-multiarch-CD.iso",
@@ -210,15 +212,15 @@
       "source": "Volume-licensing ISO from the Microsoft 365 admin center"
     },
     {
-      "path": "/Windows/Win11_23H2_English_x64v2.iso",
-      "name": "Windows 11 23H2  ·  English x64",
+      "path": "/Windows/Win11_26H2_English_x64.iso",
+      "name": "Windows 11 26H2  ·  English x64",
       "tip": "Ventoy skips the TPM / Secure Boot / CPU / RAM checks; unplug network for a local account",
       "icon": "win11",
       "badge": "W11",
       "colour": "#0078d4",
       "url": null,
-      "sha256": "36de5ecb7a0daa58dce68c03b9465a543ed0f5498aa8ae60ab45fb7c8c4ae402",
-      "source": "Microsoft Windows 11 download page (ISO links expire after 24 hours)"
+      "sha256": "bd4307df32bc8af33b39ccecb1174aeb345386630f89a2b86c7a4e36b55ea650",
+      "source": "Microsoft Windows 11 download page (ISO links expire after 24 hours). The SHA-256 is Microsoft's own, from the page's table for English 64-bit"
     },
     {
       "path": "/pfSense/netgate-installer-v1.2-RELEASE-amd64.iso",
@@ -232,44 +234,44 @@
       "source": "Netgate store (account required); ships as .iso.gz, stored decompressed. SHA-256 is of the decompressed ISO"
     },
     {
-      "path": "/Linux/AlmaLinux/AlmaLinux-10.2-x86_64-minimal.iso",
-      "name": "AlmaLinux 10.2  minimal",
+      "path": "/Linux/AlmaLinux/AlmaLinux-10.3-x86_64-minimal.iso",
+      "name": "AlmaLinux 10.3  minimal",
       "tip": "Minimal offline installer",
       "icon": "alma",
       "badge": "AL",
       "colour": "#1d74d4",
-      "url": "https://repo.almalinux.org/almalinux/10/isos/x86_64/AlmaLinux-10.2-x86_64-minimal.iso",
-      "sha256": "1b532f534231da0d1cd0ccae622bea6cd588d8a0d7b259f1f131501a6eed41a4"
+      "url": "https://repo.almalinux.org/almalinux/10/isos/x86_64/AlmaLinux-10.3-x86_64-minimal.iso",
+      "sha256": "3fa350594c8b3d8200b5bb4c7bda23a8e05607ea482a06f9cc862f6f477c4965"
     },
     {
-      "path": "/Linux/AlmaLinux/AlmaLinux-9.8-x86_64-minimal.iso",
-      "name": "AlmaLinux 9.8  minimal",
+      "path": "/Linux/AlmaLinux/AlmaLinux-9.9-x86_64-minimal.iso",
+      "name": "AlmaLinux 9.9  minimal",
       "tip": "Minimal offline installer; supported by cPanel",
       "icon": "alma",
       "badge": "AL",
       "colour": "#1d74d4",
-      "url": "https://repo.almalinux.org/almalinux/9/isos/x86_64/AlmaLinux-9.8-x86_64-minimal.iso",
-      "sha256": "7762a4b45a66235726db145a573658964bf77bf7b9bc1c018afe86a4cf37cc2e"
+      "url": "https://repo.almalinux.org/almalinux/9/isos/x86_64/AlmaLinux-9.9-x86_64-minimal.iso",
+      "sha256": "0a0929bd4bbad481fe30066278aa66534a1d7a219a39c0495f0d51f82511bfd5"
     },
     {
-      "path": "/Linux/Alpine/alpine-extended-3.24.3-x86_64.iso",
-      "name": "Alpine Linux 3.24.3  extended",
+      "path": "/Linux/Alpine/alpine-extended-3.25.1-x86_64.iso",
+      "name": "Alpine Linux 3.25.1  extended",
       "tip": "Log in as root with no password; run setup-alpine to install",
       "icon": "alpine",
       "badge": "AP",
       "colour": "#0e6d99",
-      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/x86_64/alpine-extended-3.24.3-x86_64.iso",
-      "sha256": "ab824af8871695afaea53f6c956764037c91e9a17cebfa6691dafbdaedf7a3ab"
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/alpine-extended-3.25.1-x86_64.iso",
+      "sha256": "13aafcc944ad8d6a57c1ebc1b1c732f898cf7a32a093109e06c58b665d110a08"
     },
     {
-      "path": "/Linux/Debian/debian-13.7.0-amd64-netinst.iso",
-      "name": "Debian 13.7  trixie  netinst",
+      "path": "/Linux/Debian/debian-13.8.0-amd64-netinst.iso",
+      "name": "Debian 13.8  trixie  netinst",
       "tip": "Network installer: base system from the ISO, everything else downloaded",
       "icon": "debian",
       "badge": "DB",
       "colour": "#c3073f",
-      "url": "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13.7.0-amd64-netinst.iso",
-      "sha256": "a7ef94ac2fb9a7fec454552abd629b7cc9d5155c886165a45649f5ce6167e355"
+      "url": "https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13.8.0-amd64-netinst.iso",
+      "sha256": "3770c7a54890f7574a68a8b402e553806a81d6bccfb379554caad3a9a857931e"
     },
     {
       "path": "/Linux/Slackware/slackware64-15.0-install-dvd.iso",
@@ -315,12 +317,12 @@
   ],
   "extras": [
     {
-      "path": "/Drivers/virtio-win-0.1.271.iso",
+      "path": "/Drivers/virtio-win-0.1.302.iso",
       "description": "VirtIO drivers for Windows guests on KVM / Proxmox. Attach the ISO to a VM as a CD, or in Windows Setup choose Load driver and browse to the extracted copy (viostor or vioscsi for disks, NetKVM for networking)",
-      "url": "https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-0.1.271-1/virtio-win-0.1.271.iso",
-      "sha256": "bbe6166ad86a490caefad438fef8aa494926cb0a1b37fa1212925cfd81656429",
-      "extract_to": "/Drivers/virtio-win-0.1.271",
-      "note": "Fedora publishes no checksum for the ISO itself; SHA-256 recorded from the copy inside virtio-win-0.1.271-1.noarch.rpm, whose MD5 b359277aa48f1ff21a1fc7be50180eb7 matched the published CHECKSUM"
+      "url": "https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/virtio-win-0.1.302-1/virtio-win-0.1.302.iso",
+      "sha256": "303f7ae40dad495d6ae474fdc571df58958a4dbc5c37a522d80f9a203867949d",
+      "extract_to": "/Drivers/virtio-win-0.1.302",
+      "note": "The version the Proxmox wiki recommends (0.1.302 since 2026-12-02). Fedora publishes no checksum for the ISO itself; SHA-256 recorded from the copy inside virtio-win-0.1.302-1.noarch.rpm, whose MD5 66f65c16ab3e8dfe12c2855a0d1ac303 matched the published CHECKSUM"
     }
   ]
 }
