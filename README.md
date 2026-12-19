@@ -36,7 +36,7 @@ onto the drive.
 | `/Rescue` | Super Grub2 Disk 2.06s4 | Finds and boots installed operating systems whose bootloader is broken | download, SHA-256 verified |
 | `/Rescue` | SystemRescue 13.04 | GParted, TestDisk, PhotoRec, ddrescue, chroot tools; type startx for a desktop | download, SHA-256 verified |
 | `/Windows` | Windows Server 2025 · Standard / Datacenter | Volume-licensing media, 24H2; Standard and Datacenter editions | manual, SHA-256 recorded |
-| `/Windows` | Windows 11 26H2 · English x64 | Ventoy skips the TPM / Secure Boot / CPU / RAM checks; unplug network for a local account | manual, SHA-256 recorded |
+| `/Windows` | Windows 11 26H2 · English x64 | TPM / Secure Boot / CPU / RAM checks skipped; unplug network for a local account | manual, SHA-256 recorded |
 <!-- isos:end -->
 
 The **manual** entries have no stable public download:
@@ -148,12 +148,20 @@ scripts/deploy.sh /Volumes/Ventoy   # replaces /ventoy on the drive; ISOs untouc
 ```bash
 theme/preview.sh          # legacy BIOS
 theme/preview.sh uefi     # UEFI (edk2 firmware from Homebrew's QEMU)
+theme/preview.sh docs     # retake the screenshots in docs/screenshots/
 ```
 
 This builds the theme, installs Ventoy onto an 8 GB sparse test disk, fills it
 with stub ISOs at the catalog's paths, boots it in QEMU, steps through the menu and
 saves screenshots to `.cache/preview/`. No root is needed, and it refuses to run
 if the test volume would mount over a real drive at `/Volumes/Ventoy`.
+
+The screenshots in this README carry no version numbers, so updating an ISO or
+Ventoy never makes them stale. `docs` boots a variant of the build
+(`theme/build.sh --docs`, written to `build/ventoy-docs/`, never deployed) whose
+menu names leave out version words, and paints Ventoy's own version label out of
+each shot with the strip of `background.png` it sits on, which is pixel-exact.
+They only need retaking when the theme or the folders change.
 
 ## Adding or updating an ISO
 
@@ -176,7 +184,7 @@ Edit `catalog.json`; it is the only place an ISO is described. One entry:
 |---|---|
 | `path` | Where the file lives on the drive. The menu name, tip and icon match on this exact path, so change it when the version in the filename changes. |
 | `name` | Menu entry text. No parentheses: the menu font draws `(` `)` as `{` `}`, so the build rejects them. Use ` · ` instead. |
-| `tip` | One line shown at the bottom of the panel, under about 85 characters. Same rule: no parentheses. |
+| `tip` | One line shown at the bottom of the panel. GRUB neither wraps nor clips it, so the build measures every tip and name in the menu's own fonts and stops if one would run past the panel; tips get about 560 px, roughly 80 characters. Same rule: no parentheses. |
 | `icon`, `badge`, `colour` | Icon class, its 1–3 letter label and tile colour. Entries can share an icon. |
 | `url`, `sha256` | Download source and SHA-256. Prefer the publisher's own SHA-256. If they only publish MD5 or a GPG signature, check that, then record the SHA-256 of the verified file. For manual media, set `url` to `null`, add a `source` note, and record the publisher's SHA-256 if they publish one, otherwise that of your copy. |
 | `unzip` | `true` when `url` is a zip that contains the ISO. |
@@ -220,7 +228,8 @@ The split row (`split = 633`) is specific to this logo.
 
 ## Ventoy quirks this works around
 
-All found on Ventoy 1.1.18 by booting the theme in QEMU:
+All found on Ventoy 1.1.18 by booting the theme in QEMU. The theme has since been
+booted on 1.1.19, under BIOS and UEFI, and renders the same:
 
 - **Decimal percentages crash GRUB.** A `menu_tip` position like `"38.67%"`
   corrupts GRUB's heap; legacy-BIOS boot dies with `alloc magic is broken`.
@@ -253,7 +262,7 @@ theme/build.py                  theme artwork, fonts, theme.txt and ventoy.json
 theme/preview.sh                boot a test disk in QEMU and screenshot the menu
 theme/Dockerfile                builder image (rsvg, ImageMagick, grub-mkfont, fonts)
 theme/logo.png                  the Paul's Boot Drive logo
-docs/screenshots/               menu screenshots from QEMU
+docs/screenshots/               version-free menu screenshots (theme/preview.sh docs)
 ```
 
 ## Notes

@@ -1,7 +1,7 @@
 {
   "ventoy": {
-    "version": "1.1.18",
-    "sha256": "d86ff9de63d94c8b8f1f6b14d23c55af4b88e8207bf2893890892a6a97b1ad54"
+    "version": "1.1.19",
+    "sha256": "7eaa775fc5ecaef75ee81b5f0e98c976560db8e1d4032190ea8d70144da1e4a9"
   },
   "folders": [
     {
@@ -214,7 +214,7 @@
     {
       "path": "/Windows/Win11_26H2_English_x64.iso",
       "name": "Windows 11 26H2  ·  English x64",
-      "tip": "Ventoy skips the TPM / Secure Boot / CPU / RAM checks; unplug network for a local account",
+      "tip": "TPM / Secure Boot / CPU / RAM checks skipped; unplug network for a local account",
       "icon": "win11",
       "badge": "W11",
       "colour": "#0078d4",

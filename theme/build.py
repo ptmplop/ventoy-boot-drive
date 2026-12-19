@@ -8,13 +8,18 @@ scripts/deploy.sh copies to the root of the Ventoy data partition.
 GRUB can only draw a static background, nine-slice pixmaps, bitmap fonts and
 icons, so every effect (the frosted-glass panel, glows, grain) is baked into
 background.png at the exact pixels where the menu is placed.
-"""
-import json, os, shutil, subprocess, sys
 
+With --docs it writes build/ventoy-docs/ instead: the same theme, but menu names
+carry no version numbers, so the README screenshots taken from it (theme/preview.sh
+docs) never go stale when an ISO is updated. Never deploy that one to a drive.
+"""
+import json, os, re, shutil, subprocess, sys
+
+DOCS = "--docs" in sys.argv[1:]
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 WORK = os.path.join(ROOT, "build", "work")
-OUT = os.path.join(ROOT, "build", "ventoy")
+OUT = os.path.join(ROOT, "build", "ventoy-docs" if DOCS else "ventoy")
 THEME_REL = "theme/pauls"
 THEME = os.path.join(OUT, THEME_REL)
 LOGO = os.path.join(HERE, "logo.png")          # optional; placeholder drawn if absent
@@ -495,6 +500,54 @@ def check_text():
                          f"which the boot menu font draws as a brace; use ' · ' instead")
 
 
+def pf2_widths(path):
+    """Advance width in pixels of every glyph in a PF2 font, read from its CHIX index."""
+    data = open(path, "rb").read()
+    i, widths = 12, {}                     # sections follow "FILE" <4> "PFF2"
+    while i < len(data):
+        tag, n = data[i:i + 4], int.from_bytes(data[i + 4:i + 8], "big")
+        if tag == b"CHIX":                 # entries: code point u32, flags u8, glyph offset u32
+            for j in range(i + 8, i + 8 + n, 9):
+                off = int.from_bytes(data[j + 5:j + 9], "big")
+                widths[int.from_bytes(data[j:j + 4], "big")] = int.from_bytes(data[off + 8:off + 10], "big", signed=True)
+            break
+        i += 8 + n
+    return widths
+
+
+def check_widths():
+    # GRUB neither wraps nor clips: a tip wider than the panel runs out over the
+    # background, so measure the text in the very fonts the menu draws it with.
+    fonts = os.path.join(THEME, "fonts")
+    tip_font = pf2_widths(os.path.join(fonts, "zz-default.pf2"))       # tips: "Unknown Regular 16"
+    name_font = pf2_widths(os.path.join(fonts, "inter-semibold-16.pf2"))  # selected item, the wider one
+    tip_x = round(W * int(PCT(PX + 44, W).rstrip("%")) / 100)
+    room = {"tip": PX + PW - 24 - tip_x,                             # to the panel's inner rule
+            "name": MENU_W - 2 * 4 - 32 - 14 - 4}                    # padding, icon, gap, scrollbar
+    errors = []
+    for e in FOLDERS + IMAGES:
+        for field, font in (("tip", tip_font), ("name", name_font)):
+            width = sum(font.get(ord(ch), 0) for ch in e[field])
+            if width > room[field]:
+                errors.append(f"catalog.json: {e['path']} {field} is {width} px wide, "
+                              f"{width - room[field]} px more than the menu has room for")
+    if errors:
+        sys.exit("\n".join(errors))
+
+
+# A version-looking word: 9.20, 3.3.5-11, 2.06s4, v2.0.2, 26H2. Not 11, 2025,
+# 64-bit or Memtest86+, which name the product rather than its release.
+VERSION_WORD = re.compile(r"v?\d+(?:[.-]\d+)+[a-z]?\d*|\d+H\d")
+
+
+def menu_name(e):
+    """The entry's menu text; without version words in a --docs build."""
+    if not DOCS:
+        return e["name"]
+    # Split on single spaces so the catalog's double-spaced separators survive.
+    return " ".join(w for w in e["name"].split(" ") if not VERSION_WORD.fullmatch(w)).strip()
+
+
 def ventoy_json(fonts):
     tdir = "/ventoy/" + THEME_REL
     cfg = {
@@ -514,7 +567,7 @@ def ventoy_json(fonts):
                       if n.endswith(".pf2")],
         },
         "menu_alias": [{"dir": e["path"], "alias": e["name"]} for e in FOLDERS]
-                    + [{"image": e["path"], "alias": e["name"]} for e in IMAGES],
+                    + [{"image": e["path"], "alias": menu_name(e)} for e in IMAGES],
         "menu_tip": {
             "left": PCT(PX + 44, W),
             "top": PCT(TIP_Y - 1, H),
@@ -534,10 +587,13 @@ def ventoy_json(fonts):
 
 def main():
     check_text()
-    shutil.rmtree(os.path.join(ROOT, "build"), ignore_errors=True)
+    # Only this build's own output: a --docs build leaves build/ventoy/ alone.
+    for d in (OUT, WORK):
+        shutil.rmtree(d, ignore_errors=True)
     os.makedirs(THEME)
     os.makedirs(WORK)
     fonts = build_fonts()
+    check_widths()
     cut_logo()
     background()
     selection()
