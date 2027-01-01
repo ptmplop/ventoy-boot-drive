@@ -2,8 +2,7 @@
 
 A sysadmin toolkit on a [Ventoy](https://www.ventoy.net) USB drive: rescue,
 diagnostics, disk imaging/wiping and OS installers on one stick, behind a custom
-boot menu. Everything here is driven from macOS. Ventoy's own installer only runs
-on Linux and Windows.
+boot menu. Set it up from Linux, Windows or macOS.
 
 ![Boot menu](docs/screenshots/root.png)
 
@@ -66,42 +65,90 @@ lists each version's known issues.
 
 ## Requirements
 
-- macOS with `python3`, `curl` and `xz` (`brew install xz`)
-- Docker, to build the theme (the build runs in a container; nothing else is installed on the Mac)
-- QEMU, only for previews (`brew install qemu`)
-- A drive of 2 TiB or less; the install uses an MBR partition table, as Ventoy does by default
+- A USB drive or memory card of 2 TiB or less; the install uses an MBR partition
+  table, as Ventoy does by default
+- To install Ventoy and download the ISOs:
+  - **Linux:** `python3` and `curl`, and `bsdtar` to unpack the driver disc
+    (`libarchive-tools` on Debian and Ubuntu, `bsdtar` on Fedora)
+  - **Windows 10 or 11:** [Python 3](https://www.python.org/downloads/windows/)
+  - **macOS:** `python3`, `curl` and `xz` (`brew install xz`)
+- Docker on macOS or Linux, only to build the boot menu yourself (the build runs in
+  a container; nothing else is installed). Every release has it ready-built.
+- QEMU on macOS, only for previews (`brew install qemu`)
 
 ## Setting up a drive
 
+Clone this repo, or [download it](https://github.com/ptmplop/ventoy-boot-drive/archive/refs/heads/main.zip)
+and unpack it, and run the commands below from its folder.
+
 ### 1. Install Ventoy (erases the drive)
 
+**Linux**
+
 ```bash
-scripts/get-ventoy.sh                 # downloads + verifies Ventoy, prints its folder
+lsblk -do NAME,SIZE,MODEL,TRAN        # find the drive, e.g. sdb
+sudo scripts/install-ventoy-linux.sh "$(scripts/get-ventoy.sh)" /dev/sdb
+```
+
+**Windows**, in a terminal opened with *Run as administrator*
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install-ventoy-windows.ps1           # lists the USB drives
+powershell -ExecutionPolicy Bypass -File scripts\install-ventoy-windows.ps1 -Disk 2   # the number from that list
+```
+
+**macOS**
+
+```bash
 diskutil list external                # find the drive, e.g. /dev/disk4
 sudo scripts/install-ventoy-macos.sh "$(scripts/get-ventoy.sh)" /dev/disk4
 ```
 
-The installer shows the drive's name and size and asks you to type its identifier
-before writing anything. It reproduces `Ventoy2Disk.sh -i` with the defaults (MBR,
-Secure Boot support on):
+Each one uses the Ventoy release pinned in `catalog.json`, checked against its
+SHA-256. It shows the drive's name and size and asks you to type its identifier
+before writing anything.
+
+On Linux and Windows the script runs Ventoy's own installer with the defaults (MBR,
+Secure Boot support on). That installer can miss that a disk is in use, so the
+script first refuses the disk the system runs from, and any disk that isn't a USB
+drive or memory card unless you insist (`sudo VENTOY_ANY_DISK=1 scripts/...`, or
+`-AnyDisk` on Windows). Ventoy has no installer for macOS, so there the script
+writes the same layout itself:
 
 | Region | Contents |
 |---|---|
 | Sector 0 | Ventoy boot code, random disk UUID and signature, MBR partition table |
-| Sectors 1–2047 | `core.img` |
-| Partition 1 | exFAT data partition labelled `Ventoy`, from 1 MiB to 32 MiB before the end, 128 KiB clusters |
+| Sectors 1-2047 | `core.img` |
+| Partition 1 | exFAT data partition labelled `Ventoy`, from 1 MiB to 32 MiB before the end, 128 KiB clusters (32 KiB on drives up to 32 GB) |
 | Partition 2 | `VTOYEFI` (32 MiB, type EF): a raw copy of `ventoy.disk.img` |
 
-It was checked byte for byte against the release files, and boots under both
-legacy BIOS and UEFI.
+Drives made by all three were checked byte for byte against the release files, and
+boot under both legacy BIOS and UEFI. `scripts/check-drive.py` does that check on
+any drive (run it without arguments for the command); the Linux installer does it
+every time. GitHub also runs each installer on a virtual disk [whenever the scripts
+or the pinned Ventoy change](.github/workflows/installers.yml).
 
-The script only does fresh installs. To move to a newer Ventoy, bump
-`ventoy.version` and `ventoy.sha256` in `catalog.json`, reinstall, then re-run
-`fetch-isos.py` and `deploy.sh`. Ventoy's own `-u` update keeps the ISOs by
-rewriting only sectors 1–2047 and partition 2, but that path isn't implemented
-here yet.
+The scripts only do fresh installs. To pin a newer Ventoy, set `ventoy.version`,
+`ventoy.sha256` (the Linux release, also used on macOS) and `ventoy.windows_sha256`
+in `catalog.json`. To bring an existing drive up to it without losing its files, use
+Ventoy's own update, which rewrites only the boot sectors and partition 2. On Linux:
+
+```bash
+cd "$(scripts/get-ventoy.sh)" && sudo ./Ventoy2Disk.sh -u /dev/sdb
+```
+
+On Windows it's the *Update* button in Ventoy's `Ventoy2Disk.exe`. On macOS there is
+no update yet: reinstall, then re-run steps 2 and 3.
 
 ### 2. Download the ISOs
+
+The drive appears in a different place on each system:
+
+| System | Ventoy drive | Command |
+|---|---|---|
+| Linux | `/media/$USER/Ventoy` or `/run/media/$USER/Ventoy` | `scripts/fetch-isos.py /media/$USER/Ventoy` |
+| Windows | its letter, e.g. `E:` | `py scripts\fetch-isos.py E:` |
+| macOS | `/Volumes/Ventoy` | `scripts/fetch-isos.py /Volumes/Ventoy` |
 
 ```bash
 scripts/fetch-isos.py /Volumes/Ventoy            # download everything missing
@@ -134,14 +181,21 @@ then re-run `fetch-isos.py --verify`. From Thailand, `mirror.kku.ac.th` and
 `mirror1.ku.ac.th` (Ubuntu) and `mirror.freedif.org` in Singapore (Ubuntu,
 Slackware) were 5 to 70 times faster than the defaults.
 
-### 3. Build and deploy the boot menu
+### 3. Add the boot menu
+
+The ready-built menu is in the
+[latest release](https://github.com/ptmplop/ventoy-boot-drive/releases/latest):
+download `pauls-boot-drive-config-*.zip` and copy its `ventoy` folder to the top
+level of the drive, replacing any older one.
+
+Or build it from this repo, on macOS or Linux:
 
 ```bash
 theme/build.sh                      # renders build/ventoy/ (theme + ventoy.json)
 scripts/deploy.sh /Volumes/Ventoy   # replaces /ventoy on the drive; ISOs untouched
 ```
 
-### 4. Preview without rebooting
+### 4. Preview without rebooting (macOS)
 
 ```bash
 theme/preview.sh          # legacy BIOS
@@ -183,7 +237,7 @@ Edit `catalog.json`; it is the only place an ISO is described. One entry:
 | `path` | Where the file lives on the drive. The menu name, tip and icon match on this exact path, so change it when the version in the filename changes. |
 | `name` | Menu entry text. No parentheses: the menu font draws `(` `)` as `{` `}`, so the build rejects them. Use ` · ` instead. |
 | `tip` | One line shown at the bottom of the panel. GRUB neither wraps nor clips it, so the build measures every tip and name in the menu's own fonts and stops if one would run past the panel; tips get about 560 px, roughly 80 characters. Same rule: no parentheses. |
-| `icon`, `badge`, `colour` | Icon class, its 1–3 letter label and tile colour. Entries can share an icon. |
+| `icon`, `badge`, `colour` | Icon class, its 1-3 letter label and tile colour. Entries can share an icon. |
 | `url`, `sha256` | Download source and SHA-256. Prefer the publisher's own SHA-256. If they only publish MD5 or a GPG signature, check that, then record the SHA-256 of the verified file. For manual media, set `url` to `null`, add a `source` note, and record the publisher's SHA-256 if they publish one, otherwise that of your copy. |
 | `unzip` | `true` when `url` is a zip that contains the ISO. |
 
@@ -249,18 +303,23 @@ booted on 1.1.19, under BIOS and UEFI, and renders the same:
 ## Repo layout
 
 ```
-catalog.json                    every folder, ISO and extra: menu text, icon, source, checksum
-scripts/get-ventoy.sh           fetch + verify the pinned Ventoy release into .cache/
-scripts/install-ventoy-macos.sh install Ventoy onto a whole disk from macOS (sudo)
-scripts/fetch-isos.py           download + verify the catalog's ISOs and extras onto the drive
-scripts/deploy.sh               copy build/ventoy/ to the drive
-scripts/update-readme.py        regenerate the README's ISO table from the catalog
-theme/build.sh                  build the theme in the ventoy-theme-builder container
-theme/build.py                  theme artwork, fonts, theme.txt and ventoy.json
-theme/preview.sh                boot a test disk in QEMU and screenshot the menu
-theme/Dockerfile                builder image (rsvg, ImageMagick, grub-mkfont, fonts)
-theme/logo.png                  the Paul's Boot Drive logo
-docs/screenshots/               version-free menu screenshots (theme/preview.sh docs)
+catalog.json                        every folder, ISO and extra: menu text, icon, source, checksum
+scripts/get-ventoy.sh               fetch + verify the pinned Ventoy release into .cache/ (Linux, macOS)
+scripts/install-ventoy-linux.sh     install Ventoy onto a whole disk from Linux (sudo)
+scripts/install-ventoy-windows.ps1  the same from Windows (as administrator)
+scripts/install-ventoy-macos.sh     the same from macOS (sudo)
+scripts/check-drive.py              compare a finished drive with the Ventoy release
+scripts/fetch-isos.py               download + verify the catalog's ISOs and extras onto the drive
+scripts/deploy.sh                   copy build/ventoy/ to the drive
+scripts/update-readme.py            regenerate the README's ISO table from the catalog
+theme/build.sh                      build the theme in the ventoy-theme-builder container
+theme/build.py                      theme artwork, fonts, theme.txt and ventoy.json
+theme/preview.sh                    boot a test disk in QEMU and screenshot the menu
+theme/Dockerfile                    builder image (rsvg, ImageMagick, grub-mkfont, fonts)
+theme/logo.png                      the Paul's Boot Drive logo
+docs/screenshots/                   version-free menu screenshots (theme/preview.sh docs)
+tests/test_fetch_isos.py            test fetch-isos.py against a small local catalog
+.github/workflows/                  run the installers and tests on Linux, Windows and macOS
 ```
 
 ## Notes

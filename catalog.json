@@ -1,7 +1,8 @@
 {
   "ventoy": {
     "version": "1.1.19",
-    "sha256": "7eaa775fc5ecaef75ee81b5f0e98c976560db8e1d4032190ea8d70144da1e4a9"
+    "sha256": "7eaa775fc5ecaef75ee81b5f0e98c976560db8e1d4032190ea8d70144da1e4a9",
+    "windows_sha256": "08c5b2ffabcb81da89eb24fc3607842cb58ada3ee67579f16682208aef685b00"
   },
   "folders": [
     {

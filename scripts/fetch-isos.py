@@ -15,11 +15,23 @@ run lists such files at the end, and --prune deletes exactly that list.
     fetch-isos.py /Volumes/Ventoy --verify   # also re-hash files already there
     fetch-isos.py /Volumes/Ventoy --only ubuntu --jobs 2
     fetch-isos.py /Volumes/Ventoy --prune    # delete files the catalog no longer lists
+
+Runs on macOS, Linux and Windows. The drive is /Volumes/Ventoy on macOS, usually
+/media/<you>/Ventoy or /run/media/<you>/Ventoy on Linux, and E: or so on Windows.
 """
-import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, zipfile
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def on_drive(dest, path):
+    """Where a catalog path such as /Linux/Ubuntu/x.iso is on the drive.
+
+    Built with the platform's own separators: stale() compares these with what
+    os.walk() finds, and on Windows a stray "/" would make every ISO look stale.
+    """
+    return os.path.join(dest, *path.strip("/").split("/"))
 
 
 def sha256(path):
@@ -32,7 +44,7 @@ def sha256(path):
 
 def fetch(iso, dest, verify):
     path = iso["path"]
-    final = os.path.join(dest, path.lstrip("/"))
+    final = on_drive(dest, path)
     if not iso.get("url"):
         if not os.path.exists(final):
             return path, f"MISSING (manual: {iso['source']})"
@@ -68,26 +80,44 @@ def fetch(iso, dest, verify):
     return path, "downloaded + verified"
 
 
+def iso_tar():
+    """The tar that can read an ISO, libarchive's bsdtar, or None.
+
+    macOS and Windows ship it as plain tar. On Linux tar is GNU tar, which can't,
+    and bsdtar is a package of its own. Full paths, because a GNU tar can come
+    first in PATH on the other two as well (Homebrew, Git Bash).
+    """
+    if sys.platform == "darwin":
+        return "/usr/bin/tar"
+    if os.name == "nt":
+        return shutil.which(os.path.join(os.environ["SystemRoot"], "System32", "tar.exe"))
+    return shutil.which("bsdtar")
+
+
 def finish_extra(extra, dest):
     """Hide an extra's folder from Ventoy's menu and unpack it if asked.
 
     Ventoy skips any directory containing a file named .ventoyignore, so a
     driver ISO stored there never shows up as a (non-bootable) menu entry.
     """
-    top = os.path.join(dest, extra["path"].lstrip("/").split("/")[0])
+    top = on_drive(dest, extra["path"].lstrip("/").split("/")[0])
     open(os.path.join(top, ".ventoyignore"), "a").close()
     target = extra.get("extract_to")
     if not target:
         return None
-    target = os.path.join(dest, target.lstrip("/"))
+    target = on_drive(dest, target)
     if os.path.isdir(target):
         return None
+    tar = iso_tar()
+    if not tar:
+        return ("FAILED (unpacking needs bsdtar: install libarchive-tools on Debian and Ubuntu, "
+                "bsdtar on Fedora, then rerun)")
     # bsdtar reads ISO 9660, but driver discs hard-link one file into several
     # folders and exFAT has no hard links. Unpack on the local disk first, then
     # copy the tree across (each link becomes a plain file) and rename into place.
     shutil.rmtree(target + ".part", ignore_errors=True)
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["tar", "-xf", os.path.join(dest, extra["path"].lstrip("/")), "-C", tmp], check=True)
+        subprocess.run([tar, "-xf", on_drive(dest, extra["path"]), "-C", tmp], check=True)
         shutil.copytree(tmp, target + ".part")
     for root, _, files in os.walk(target + ".part"):
         for name in files:
@@ -110,18 +140,17 @@ def stale(catalog, dest):
     not use are never looked at.
     """
     entries = catalog["isos"] + catalog.get("extras", [])
-    on_drive = lambda p: os.path.join(dest, p.lstrip("/"))
     # exFAT ignores case, and so does fetch() when it finds a file "present":
     # a hand-copied ISO named in another case is the catalog's file, not a stale one.
     key = lambda p: p.casefold()
     keep = set()
     for e in entries:
-        final = on_drive(e["path"])
+        final = on_drive(dest, e["path"])
         keep |= {key(final), key(final + ".part")}
         if e.get("url"):
             keep.add(key(os.path.join(os.path.dirname(final), e["url"].rsplit("/", 1)[1] + ".part")))
         if e.get("extract_to"):
-            keep |= {key(on_drive(e["extract_to"])), key(on_drive(e["extract_to"]) + ".part")}
+            keep |= {key(on_drive(dest, e["extract_to"])), key(on_drive(dest, e["extract_to"]) + ".part")}
     found = []
     for top in sorted({e["path"].lstrip("/").split("/")[0] for e in entries}):
         for root, dirs, files in os.walk(os.path.join(dest, top)):
@@ -146,12 +175,13 @@ def waiting_for(catalog, dest, paths):
     download not made yet, or a download that failed), so prune keeps it until
     its replacement is on the drive. Returns {path: [missing catalog paths]}.
     """
+    folder = lambda p: os.path.dirname(p).casefold()    # exFAT ignores case here too
     missing = {}
     for e in catalog["isos"] + catalog.get("extras", []):
-        final = os.path.join(dest, e["path"].lstrip("/"))
+        final = on_drive(dest, e["path"])
         if not os.path.exists(final):
-            missing.setdefault(os.path.dirname(final), []).append(e["path"])
-    return {p: missing[os.path.dirname(p)] for p in paths if os.path.dirname(p) in missing}
+            missing.setdefault(folder(final), []).append(e["path"])
+    return {p: missing[folder(p)] for p in paths if folder(p) in missing}
 
 
 def prune(paths):
@@ -168,7 +198,7 @@ def prune(paths):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("dest", help="mount point of the Ventoy data partition, e.g. /Volumes/Ventoy")
+    ap.add_argument("dest", help="the Ventoy data partition: /Volumes/Ventoy, /media/you/Ventoy, E: ...")
     ap.add_argument("--verify", action="store_true", help="re-hash files that are already present")
     ap.add_argument("--only", help="only entries whose path contains this text (case-insensitive)")
     ap.add_argument("--jobs", type=int, default=4, help="parallel downloads (default 4)")
@@ -176,11 +206,17 @@ def main():
                     help="only delete the files a normal run lists as not in the catalog; downloads nothing")
     args = ap.parse_args()
 
+    # Windows reads a bare "E:" as the current folder on that drive, not its root.
+    if re.fullmatch(r"[A-Za-z]:", args.dest):
+        args.dest += "\\"
     if not os.path.isdir(args.dest):
         sys.exit(f"error: {args.dest} is not a directory")
-    with open(os.path.join(ROOT, "catalog.json")) as f:
+    args.dest = os.path.abspath(args.dest)
+    if not os.path.ismount(args.dest):
+        print(f"warning: {args.dest} is an ordinary folder, not a mounted drive", file=sys.stderr)
+    with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
         catalog = json.load(f)
-    show = lambda p: "/" + os.path.relpath(p, args.dest) + ("/" if os.path.isdir(p) else "")
+    show = lambda p: "/" + os.path.relpath(p, args.dest).replace(os.sep, "/") + ("/" if os.path.isdir(p) else "")
 
     if args.prune:
         old = stale(catalog, args.dest)
@@ -211,6 +247,7 @@ def main():
                 note = finish_extra(extras[path], args.dest)
                 if note:
                     print(f"{note:<24} {path}")
+                    failed |= note.startswith("FAILED")
     old = stale(catalog, args.dest)
     held = waiting_for(catalog, args.dest, old)
     for p in old:

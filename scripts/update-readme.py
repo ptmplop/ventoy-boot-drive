@@ -20,16 +20,18 @@ def table(catalog):
 
 
 def main():
-    with open(os.path.join(ROOT, "catalog.json")) as f:
+    with open(os.path.join(ROOT, "catalog.json"), encoding="utf-8") as f:
         catalog = json.load(f)
     path = os.path.join(ROOT, "README.md")
-    text = open(path).read()
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
     new, n = re.subn(r"(<!-- isos:start -->\n).*?(\n<!-- isos:end -->)",
                      lambda m: m.group(1) + table(catalog) + m.group(2), text, flags=re.S)
     if n != 1:
         sys.exit("README.md: isos:start / isos:end markers not found")
     if new != text:
-        open(path, "w").write(new)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(new)
         print("README.md table updated")
 
 

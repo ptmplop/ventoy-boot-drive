@@ -1,0 +1,76 @@
+# Runs every installer for real, twice, on a virtual disk, and compares the result
+# with the Ventoy release. Also covers a new Ventoy version pinned in catalog.json.
+name: Installers
+
+on:
+  push:
+    paths: [catalog.json, 'scripts/**', 'tests/**', 'theme/*.sh', .github/workflows/installers.yml]
+  pull_request:
+    paths: [catalog.json, 'scripts/**', 'tests/**', 'theme/*.sh', .github/workflows/installers.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck scripts/*.sh theme/*.sh
+      - name: Test the download script
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y libarchive-tools
+          python3 tests/test_fetch_isos.py -v
+      - name: Install Ventoy to a virtual disk
+        run: |
+          truncate -s 8G "$RUNNER_TEMP/disk.img"
+          disk=$(sudo losetup -fP --show "$RUNNER_TEMP/disk.img")
+          ventoy=$(scripts/get-ventoy.sh)
+          for run in first second; do
+            echo "== $run install"
+            sudo VENTOY_YES=1 VENTOY_ANY_DISK=1 scripts/install-ventoy-linux.sh "$ventoy" "$disk"
+          done
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the download script
+        run: /usr/bin/python3 tests/test_fetch_isos.py -v
+      - name: Install Ventoy to a virtual disk
+        run: |
+          command -v xz >/dev/null || brew install xz
+          mkfile -n 8g "$RUNNER_TEMP/disk.img"
+          disk=$(hdiutil attach -imagekey diskimage-class=CRawDiskImage -nomount "$RUNNER_TEMP/disk.img" | awk 'NR == 1 { print $1 }')
+          ventoy=$(scripts/get-ventoy.sh)
+          for run in first second; do
+            echo "== $run install"
+            sudo VENTOY_YES=1 scripts/install-ventoy-macos.sh "$ventoy" "$disk"
+            sudo /usr/bin/python3 scripts/check-drive.py "$ventoy" "/dev/r${disk#/dev/}"
+          done
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the download script
+        run: python tests\test_fetch_isos.py -v
+      - name: Install Ventoy to a virtual disk
+        run: |
+          $image = "$env:RUNNER_TEMP\disk.vhdx"
+          "create vdisk file=""$image"" maximum=8192 type=expandable", 'attach vdisk' |
+            Set-Content -Encoding ASCII "$env:RUNNER_TEMP\diskpart.txt"
+          diskpart /s "$env:RUNNER_TEMP\diskpart.txt"
+          $disk = (Get-DiskImage -ImagePath $image).Number
+          foreach ($run in 'first', 'second') {
+            "== $run install"
+            powershell -ExecutionPolicy Bypass -File scripts\install-ventoy-windows.ps1 -Disk $disk -AnyDisk -Yes
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            python scripts\check-drive.py (Get-ChildItem -Directory .cache\windows).FullName \\.\PhysicalDrive$disk
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
