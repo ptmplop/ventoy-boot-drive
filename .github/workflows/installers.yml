@@ -4,6 +4,7 @@ name: Installers
 
 on:
   push:
+    branches: ['**']    # not tags: a release pushes its commit and its tag together
     paths: [catalog.json, 'scripts/**', 'tests/**', 'theme/*.sh', .github/workflows/installers.yml]
   pull_request:
     paths: [catalog.json, 'scripts/**', 'tests/**', 'theme/*.sh', .github/workflows/installers.yml]
