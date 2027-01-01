@@ -16,7 +16,7 @@ onto the drive.
 | Folder | Menu entry | What it is for | Source |
 |---|---|---|---|
 | `/Diagnostics` | Memtest86+ 9.20 | Memory tester: let it complete at least one full pass; any error means bad RAM | download, SHA-256 verified |
-| `/Disk` | Clonezilla Live 3.3.5-11 | Disk / partition imaging and cloning to local disk, SSH, SMB or NFS | download, SHA-256 verified |
+| `/Disk` | Clonezilla Live 3.3.5-12 | Disk / partition imaging and cloning to local disk, SSH, SMB or NFS | download, SHA-256 verified |
 | `/Disk` | GParted Live 1.8.1-6 | Graphical partition editor: resize, move, copy, check and rescue partitions | download, SHA-256 verified |
 | `/Disk` | ShredOS 0.43.1 · nwipe | DESTRUCTIVE: boots straight into nwipe to securely erase whole disks | download, SHA-256 verified |
 | `/Linux/AlmaLinux` | AlmaLinux 10.3 minimal | Minimal offline installer | download, SHA-256 verified |
@@ -31,7 +31,7 @@ onto the drive.
 | `/pfSense` | Netgate Installer 1.2 · pfSense | Online installer for pfSense CE / Plus; needs internet access during install | manual, SHA-256 recorded |
 | `/Proxmox` | Proxmox Backup Server 4.2 | Proxmox Backup Server installer | download, SHA-256 verified |
 | `/Proxmox` | Proxmox VE 9.3 | Proxmox Virtual Environment installer, based on Debian 13 | download, SHA-256 verified |
-| `/Rescue` | Hiren's BootCD PE 2.0.2 | Windows PE rescue desktop: password reset, malware removal, data recovery | download, SHA-256 verified |
+| `/Rescue` | Hiren's BootCD PE 2.0.3 | Windows PE rescue desktop: password reset, malware removal, data recovery | download, SHA-256 verified |
 | `/Rescue` | Super Grub2 Disk 2.06s4 | Finds and boots installed operating systems whose bootloader is broken | download, SHA-256 verified |
 | `/Rescue` | SystemRescue 13.04 | GParted, TestDisk, PhotoRec, ddrescue, chroot tools; type startx for a desktop | download, SHA-256 verified |
 | `/Windows` | Windows Server 2025 · Standard / Datacenter | Volume-licensing media, 24H2; Standard and Datacenter editions | manual, SHA-256 recorded |

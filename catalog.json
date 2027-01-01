@@ -110,15 +110,14 @@
       "unzip": true
     },
     {
-      "path": "/Disk/clonezilla-live-3.3.5-11-amd64.iso",
-      "name": "Clonezilla Live 3.3.5-11",
+      "path": "/Disk/clonezilla-live-3.3.5-12-amd64.iso",
+      "name": "Clonezilla Live 3.3.5-12",
       "tip": "Disk / partition imaging and cloning to local disk, SSH, SMB or NFS",
       "icon": "clonezilla",
       "badge": "CZ",
       "colour": "#8b5cf6",
-      "url": "https://free.nchc.org.tw/clonezilla-live/stable/clonezilla-live-3.3.5-11-amd64.iso",
-      "sha256": "e6bea9a55c487f5990ebb6dded36e1275639430557f462136e9ea8f1b4d7deea",
-      "note": "SourceForge does not carry 3.3.5-11 yet, so this comes from NCHC, the Clonezilla project's own server. Its stable folder holds only the current release; older ones move to old/"
+      "url": "https://downloads.sourceforge.net/project/clonezilla/clonezilla_live_stable/3.3.5-12/clonezilla-live-3.3.5-12-amd64.iso",
+      "sha256": "d8f41acfa1cd7c97e6f1d6a661aaa5cfe951066667f3913a326993d1640a4a1c"
     },
     {
       "path": "/Disk/gparted-live-1.8.1-6-amd64.iso",
@@ -181,14 +180,14 @@
       "sha256": "0bceef177de6a39b7088a2625ab9100b953470d02948a03fe81f5ee9dba68938"
     },
     {
-      "path": "/Rescue/HBCD_PE_x64_v2.0.2.iso",
-      "name": "Hiren's BootCD PE 2.0.2",
+      "path": "/Rescue/HBCD_PE_x64_v2.0.3.iso",
+      "name": "Hiren's BootCD PE 2.0.3",
       "tip": "Windows PE rescue desktop: password reset, malware removal, data recovery",
       "icon": "hirens",
       "badge": "PE",
       "colour": "#dc2626",
       "url": "https://www.hirensbootcd.org/files/HBCD_PE_x64.iso",
-      "sha256": "8a0544f36b834247ebdae2713ee002381cb37ab3c4892b4e3b9c09206e04a337",
+      "sha256": "063acf3d31be05581663d271504332cd1db310a6d8065f7bd76fcba3122c655d",
       "note": "The download URL has no version in it and always serves the newest release, so a new Hiren's release fails the SHA-256 check until this entry is updated"
     },
     {
