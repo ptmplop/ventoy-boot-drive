@@ -215,6 +215,21 @@ menu names leave out version words, and paints Ventoy's own version label out of
 each shot with the strip of `background.png` it sits on, which is pixel-exact.
 They only need retaking when the theme or the folders change.
 
+## Updating a drive
+
+The versions to download are listed in this repo's `catalog.json`, so when a new
+release is out, update your copy of the repo first: `git pull`, or download it
+again. With an old copy, `fetch-isos.py` finds nothing new. Then, with your drive's
+path from step 2:
+
+```bash
+scripts/fetch-isos.py /Volumes/Ventoy            # download the new versions
+scripts/fetch-isos.py /Volumes/Ventoy --prune    # then delete the ones they replace
+```
+
+Last, copy the release's boot menu over the old one (step 3). A newer Ventoy is a
+separate update, described at the end of step 1.
+
 ## Adding or updating an ISO
 
 Edit `catalog.json`; it is the only place an ISO is described. One entry:
